@@ -1,0 +1,61 @@
+<div align="center">
+
+# 📺 Proyector de Paneles · for Home Assistant
+
+Trasmetti una dashboard di Home Assistant sulla tua Smart TV: nel **browser della TV LG (webOS)**, nitida e interattiva, o via **DLNA** su qualsiasi TV.
+
+[🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · **🇮🇹 Italiano** · [🇩🇪 Deutsch](README.de.md) · [🇵🇹 Português](README.pt.md)
+
+</div>
+
+## Cosa fa
+
+Quando lo avvii, accende la TV (Wake-on-LAN) e mostra la dashboard scelta:
+
+- **Via webOS (TV LG):** apre la dashboard nel browser della TV tramite il protocollo SSAP. Nitida, interattiva e leggera per la CPU. La prima volta la TV chiede il permesso a schermo; la chiave viene salvata e non chiede più.
+- **Via DLNA (qualsiasi TV):** disegna la dashboard su uno schermo nascosto e la invia come video. Non interattiva.
+- **`auto`:** prova prima webOS e, se fallisce, passa a DLNA.
+
+## Installazione
+
+1. In Home Assistant: **Impostazioni → Componenti aggiuntivi → Store → ⋮ → Repository**.
+2. Incolla questo indirizzo:
+   ```
+   https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
+   ```
+3. Installa **Proyector de Paneles**, configuralo (vedi sotto) e avvialo.
+
+## Configurazione
+
+```yaml
+base_url: "http://homeassistant.local:8123"  # il tuo Home Assistant
+paneles:
+  - nombre: "Principale"
+    ruta: "/lovelace-tv/0"
+tvs:
+  - nombre: "Soggiorno"
+    host: "192.168.1.50"       # IP della tua TV
+    mac: "AA:BB:CC:DD:EE:FF"    # per accenderla con Wake-on-LAN
+    ruta_preferida: "auto"      # auto | webos | dlna
+```
+
+> I valori sono di esempio: metti l'IP e il MAC della tua TV.
+
+## Uso
+
+Apri il pannello del componente (icona **Proyector** nella barra laterale) e tocca la dashboard che vuoi su ogni TV, oppure chiamalo da un'automazione:
+
+```yaml
+rest_command:
+  proyectar_salon:
+    url: "http://localhost:8099/proyectar"
+    method: POST
+    content_type: "application/json"
+    payload: '{"tv":"Soggiorno","panel":"Principale"}'
+```
+
+Documentazione completa: [DOCS.it.md](proyector_paneles/DOCS.it.md).
+
+## Crediti
+
+Fatto da **DIAZGZA**. Per Home Assistant.

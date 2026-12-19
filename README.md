@@ -1,0 +1,61 @@
+<div align="center">
+
+# 📺 Proyector de Paneles · for Home Assistant
+
+Proyecta un panel de Home Assistant en tu Smart TV: en el **navegador de la TV LG (webOS)**, nítido e interactivo, o por **DLNA** en cualquier TV.
+
+**🇪🇸 Español** · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · [🇮🇹 Italiano](README.it.md) · [🇩🇪 Deutsch](README.de.md) · [🇵🇹 Português](README.pt.md)
+
+</div>
+
+## Qué hace
+
+Cuando lo lanzas, enciende la TV (Wake-on-LAN) y muestra el panel que elijas:
+
+- **Ruta webOS (TV LG):** abre el panel en el navegador de la propia TV por su protocolo SSAP. Nítido, interactivo y gasta poca CPU. La primera vez la TV pide permiso en pantalla; luego se guarda la clave y ya no vuelve a preguntar.
+- **Ruta DLNA (cualquier TV):** dibuja el panel en una pantalla oculta y lo envía como vídeo. No es interactivo.
+- **`auto`:** intenta primero webOS y, si falla, cae a DLNA.
+
+## Instalación
+
+1. En Home Assistant: **Ajustes → Complementos → Tienda de complementos → ⋮ → Repositorios**.
+2. Pega esta dirección:
+   ```
+   https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
+   ```
+3. Instala **Proyector de Paneles**, configúralo (ver abajo) y arráncalo.
+
+## Configuración
+
+```yaml
+base_url: "http://homeassistant.local:8123"
+paneles:
+  - nombre: "Principal"
+    ruta: "/lovelace-tv/0"
+tvs:
+  - nombre: "Salón"
+    host: "192.168.1.50"       # IP de tu TV
+    mac: "AA:BB:CC:DD:EE:FF"    # para encenderla con Wake-on-LAN
+    ruta_preferida: "auto"      # auto | webos | dlna
+```
+
+> Los valores son de ejemplo: pon la IP y la MAC de tu propia TV.
+
+## Uso
+
+Abre el panel del addon (icono **Proyector** en la barra lateral) y pulsa el panel que quieras en cada TV, o llámalo desde una automatización:
+
+```yaml
+rest_command:
+  proyectar_salon:
+    url: "http://localhost:8099/proyectar"
+    method: POST
+    content_type: "application/json"
+    payload: '{"tv":"Salón","panel":"Principal"}'
+```
+
+Documentación completa: [DOCS.md](proyector_paneles/DOCS.md).
+
+## Créditos
+
+Hecho por **DIAZGZA**. Para Home Assistant.

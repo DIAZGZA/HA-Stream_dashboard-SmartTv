@@ -1,0 +1,61 @@
+<div align="center">
+
+# 📺 Proyector de Paneles · for Home Assistant
+
+Projeta um painel do Home Assistant na tua Smart TV: no **navegador da TV LG (webOS)**, nítido e interativo, ou por **DLNA** em qualquer TV.
+
+[🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · [🇮🇹 Italiano](README.it.md) · [🇩🇪 Deutsch](README.de.md) · **🇵🇹 Português**
+
+</div>
+
+## O que faz
+
+Ao lançá-lo, liga a TV (Wake-on-LAN) e mostra o painel escolhido:
+
+- **Via webOS (TV LG):** abre o painel no navegador da própria TV pelo protocolo SSAP. Nítido, interativo e leve para o processador. Na primeira vez a TV pede permissão no ecrã; a chave fica guardada e não volta a perguntar.
+- **Via DLNA (qualquer TV):** desenha o painel num ecrã oculto e envia-o como vídeo. Não é interativo.
+- **`auto`:** tenta primeiro webOS e, se falhar, passa a DLNA.
+
+## Instalação
+
+1. No Home Assistant: **Definições → Suplementos → Loja de suplementos → ⋮ → Repositórios**.
+2. Cola este endereço:
+   ```
+   https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
+   ```
+3. Instala o **Proyector de Paneles**, configura-o (ver abaixo) e inicia-o.
+
+## Configuração
+
+```yaml
+base_url: "http://homeassistant.local:8123"  # o teu Home Assistant
+paneles:
+  - nombre: "Principal"
+    ruta: "/lovelace-tv/0"
+tvs:
+  - nombre: "Sala"
+    host: "192.168.1.50"       # IP da tua TV
+    mac: "AA:BB:CC:DD:EE:FF"    # para a ligar com Wake-on-LAN
+    ruta_preferida: "auto"      # auto | webos | dlna
+```
+
+> Os valores são exemplos: põe o IP e o MAC da tua TV.
+
+## Uso
+
+Abre o painel do suplemento (ícone **Proyector** na barra lateral) e toca no painel que queres em cada TV, ou chama-o a partir de uma automação:
+
+```yaml
+rest_command:
+  proyectar_salon:
+    url: "http://localhost:8099/proyectar"
+    method: POST
+    content_type: "application/json"
+    payload: '{"tv":"Sala","panel":"Principal"}'
+```
+
+Documentação completa: [DOCS.pt.md](proyector_paneles/DOCS.pt.md).
+
+## Créditos
+
+Feito por **DIAZGZA**. Para Home Assistant.

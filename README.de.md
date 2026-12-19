@@ -1,0 +1,61 @@
+<div align="center">
+
+# 📺 Proyector de Paneles · for Home Assistant
+
+Übertrage ein Home-Assistant-Dashboard auf deinen Smart-TV: im **Browser des LG-TVs (webOS)**, scharf und interaktiv, oder per **DLNA** auf jedem TV.
+
+[🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · [🇮🇹 Italiano](README.it.md) · **🇩🇪 Deutsch** · [🇵🇹 Português](README.pt.md)
+
+</div>
+
+## Was es macht
+
+Beim Start schaltet es den TV ein (Wake-on-LAN) und zeigt das gewählte Dashboard:
+
+- **webOS-Weg (LG-TV):** öffnet das Dashboard im Browser des TVs über dessen SSAP-Protokoll. Scharf, interaktiv und sparsam mit der CPU. Beim ersten Mal fragt der TV auf dem Bildschirm nach Erlaubnis; der Schlüssel wird gespeichert und es fragt nicht mehr.
+- **DLNA-Weg (jeder TV):** zeichnet das Dashboard auf einem versteckten Bildschirm und sendet es als Video. Nicht interaktiv.
+- **`auto`:** versucht zuerst webOS und fällt sonst auf DLNA zurück.
+
+## Installation
+
+1. In Home Assistant: **Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories**.
+2. Füge diese Adresse ein:
+   ```
+   https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
+   ```
+3. Installiere **Proyector de Paneles**, richte es ein (siehe unten) und starte es.
+
+## Konfiguration
+
+```yaml
+base_url: "http://homeassistant.local:8123"  # dein Home Assistant
+paneles:
+  - nombre: "Haupt"
+    ruta: "/lovelace-tv/0"
+tvs:
+  - nombre: "Wohnzimmer"
+    host: "192.168.1.50"       # IP deines TVs
+    mac: "AA:BB:CC:DD:EE:FF"    # zum Einschalten per Wake-on-LAN
+    ruta_preferida: "auto"      # auto | webos | dlna
+```
+
+> Die Werte sind Beispiele: trage die IP und MAC deines TVs ein.
+
+## Nutzung
+
+Öffne das Panel des Add-ons (Symbol **Proyector** in der Seitenleiste) und tippe das gewünschte Dashboard je TV an, oder rufe es aus einer Automatisierung auf:
+
+```yaml
+rest_command:
+  proyectar_salon:
+    url: "http://localhost:8099/proyectar"
+    method: POST
+    content_type: "application/json"
+    payload: '{"tv":"Wohnzimmer","panel":"Haupt"}'
+```
+
+Vollständige Dokumentation: [DOCS.de.md](proyector_paneles/DOCS.de.md).
+
+## Danksagung
+
+Gemacht von **DIAZGZA**. Für Home Assistant.
