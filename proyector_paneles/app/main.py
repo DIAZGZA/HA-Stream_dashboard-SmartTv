@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 from aiohttp import web
 
-from . import dlna, webos, wol
+from . import descubrir, dlna, webos, wol
 from .render import RenderError, RenderHLS
 
 _LOG = logging.getLogger("proyector")
@@ -111,10 +111,16 @@ class Proyector:
         await dlna.reproducir(location, stream)
 
     async def proyectar(self, tv_nombre: str, panel: str, ruta: str) -> dict:
-        tv = busca(self.tvs, tv_nombre)
+        # CAMBIO 1: busca por nombre o por host
+        tv = busca(self.tvs, tv_nombre) or busca(self.tvs, tv_nombre, clave="host")
+        # CAMBIO 2: si no existe y parece una IP, se crea al vuelo
         if not tv:
-            raise web.HTTPBadRequest(text=f"no conozco la TV {tv_nombre!r}")
-        url = self._url(panel)
+            if tv_nombre.count(".") == 3:
+                tv = {"nombre": tv_nombre, "host": tv_nombre, "ruta_preferida": "auto"}
+            else:
+                raise web.HTTPBadRequest(text=f"no conozco la TV {tv_nombre!r}")
+        # CAMBIO 3: si el panel empieza por "/" se trata como ruta directa
+        url = url_panel(self.base, panel) if panel.startswith("/") else self._url(panel)
         quiere = ruta or tv.get("ruta_preferida", "auto")
         errores = {}
         rutas = {"webos": ["webos"], "dlna": ["dlna"]}.get(quiere, ["webos", "dlna"])
@@ -128,7 +134,7 @@ class Proyector:
         raise web.HTTPBadGateway(text=json.dumps({"ok": False, "errores": errores}))
 
     async def parar(self, tv_nombre: str) -> dict:
-        tv = busca(self.tvs, tv_nombre)
+        tv = busca(self.tvs, tv_nombre) or busca(self.tvs, tv_nombre, clave="host")
         if tv:
             clave = cargar_claves().get(tv["host"])
             try:
@@ -156,6 +162,28 @@ async def h_parar(req: web.Request) -> web.Response:
     return web.json_response(await req.app["proy"].parar(datos.get("tv", "")))
 
 
+# --- NUEVO: descubrir paneles de HA ---
+async def h_paneles(req: web.Request) -> web.Response:
+    proy = req.app["proy"]
+    token = proy.op.get("ha_token")
+    if not token:
+        return web.json_response({"ok": False, "error": "falta ha_token en la configuración"})
+    try:
+        paneles = await descubrir.listar_paneles(proy.base, token)
+        return web.json_response({"ok": True, "paneles": paneles})
+    except Exception as err:  # noqa: BLE001
+        return web.json_response({"ok": False, "error": str(err)})
+
+
+# --- NUEVO: descubrir TVs en la red ---
+async def h_tvs(req: web.Request) -> web.Response:
+    try:
+        tvs = await descubrir.descubrir_tvs()
+        return web.json_response({"ok": True, "tvs": tvs})
+    except Exception as err:  # noqa: BLE001
+        return web.json_response({"ok": False, "error": str(err)})
+
+
 async def h_inicio(req: web.Request) -> web.Response:
     proy = req.app["proy"]
     filas = "".join(
@@ -168,9 +196,52 @@ async def h_inicio(req: web.Request) -> web.Response:
         for t in proy.tvs
     )
     html = f"""<!doctype html><meta charset=utf-8><title>Proyector de Paneles</title>
-<style>body{{font:16px system-ui;margin:24px}}button{{margin:3px;padding:8px 12px}}td{{padding:4px}}</style>
-<h2>Proyector de Paneles</h2><table>{filas}</table><p id=r></p>
+<style>
+body{{font:16px system-ui;margin:24px}}
+button{{margin:3px;padding:8px 12px}}
+td{{padding:4px}}
+select{{padding:6px;min-width:180px}}
+</style>
+<h2>Proyector de Paneles</h2>
+
+<h3>Detectar</h3>
+<p>
+  <button onclick="cargarPaneles()">Buscar paneles de HA</button>
+  <select id=selPanel><option value="">—</option></select>
+  <button onclick="cargarTvs()">Buscar TVs en la red</button>
+  <select id=selTv><option value="">—</option></select>
+  <button onclick="proyectarElegido()">Proyectar</button>
+</p>
+
+<h3>Configurados</h3>
+<table>{filas}</table>
+<p id=r></p>
+
 <script>
+const selPanel=document.getElementById('selPanel');
+const selTv=document.getElementById('selTv');
+async function cargarPaneles(){{
+  selPanel.innerHTML='<option>cargando…</option>';
+  const j=await (await fetch('paneles')).json();
+  if(!j.ok){{selPanel.innerHTML='<option>'+j.error+'</option>';return;}}
+  selPanel.innerHTML='<option value="">—</option>'+j.paneles.map(p=>
+    `<option value="${{p.ruta}}">${{p.nombre}} (${{p.ruta}})</option>`).join('');
+}}
+async function cargarTvs(){{
+  selTv.innerHTML='<option>buscando…</option>';
+  const j=await (await fetch('tvs')).json();
+  if(!j.ok){{selTv.innerHTML='<option>'+j.error+'</option>';return;}}
+  selTv.innerHTML='<option value="">—</option>'+j.tvs.map(t=>
+    `<option value="${{t.host}}">${{t.nombre}} — ${{t.host}}</option>`).join('');
+}}
+async function proyectarElegido(){{
+  const ruta=selPanel.value, host=selTv.value;
+  if(!ruta||!host){{r.textContent='Elige TV y panel';return;}}
+  r.textContent='Proyectando…';
+  const q=await fetch('proyectar',{{method:'POST',headers:{{'content-type':'application/json'}},
+    body:JSON.stringify({{tv:host,panel:ruta}})}});
+  r.textContent=await q.text();
+}}
 async function p(tv,panel){{r.textContent='Proyectando…';
  const q=await fetch('proyectar',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{tv,panel}})}});
  r.textContent=await q.text();}}
@@ -188,6 +259,8 @@ def crear_app() -> web.Application:
         web.post("/proyectar", h_proyectar),
         web.get("/proyectar", h_proyectar),
         web.post("/parar", h_parar),
+        web.get("/paneles", h_paneles),   # NUEVO
+        web.get("/tvs", h_tvs),           # NUEVO
         web.static("/hls", HLS_DIR),
     ])
     return app
