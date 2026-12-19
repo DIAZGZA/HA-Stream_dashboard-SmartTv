@@ -1,6 +1,6 @@
 # Manifiesto del addon para Home Assistant OS.
 name: Streaming dashboard panel
-version: "2.0.7"
+version: "2.0.8"
 slug: proyector_paneles
 description: Proyecta un panel de Home Assistant en una Smart TV (LG webOS por su navegador, o cualquier TV por DLNA)
 url: https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
@@ -22,7 +22,7 @@ map:
 # proxy del Supervisor (http://supervisor/core), sin token manual.
 homeassistant_api: true
 options:
-  base_url: "http://homeassistant.local:8123"
+  base_url: ""
   ha_token: ""
   paneles:
     - nombre: "Principal"
@@ -33,7 +33,7 @@ options:
       mac: "AA:BB:CC:DD:EE:FF"
       ruta_preferida: "auto"
 schema:
-  base_url: url
+  base_url: "url?"
   ha_token: "password?"
   paneles:
     - nombre: str

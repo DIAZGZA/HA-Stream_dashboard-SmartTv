@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.8
+- `base_url` pasa a ser opcional en el esquema: ya se puede **dejar vacío** dentro
+  de HAOS (antes el addon no dejaba guardar con «expected a URL»). El valor por
+  defecto también queda vacío.
+
 ## 2.0.7
 - Reintentos más pacientes al buscar paneles (hasta ~25 s con espera creciente),
   para aguantar el minuto que tarda Home Assistant en arrancar tras reconstruir
