@@ -166,7 +166,10 @@ async def h_parar(req: web.Request) -> web.Response:
 async def h_paneles(req: web.Request) -> web.Response:
     proy = req.app["proy"]
     try:
-        paneles = await descubrir.listar_paneles(proy.base, proy.op.get("ha_token", ""))
+        paneles = await descubrir.listar_paneles(
+            base_url=proy.base,
+            token_manual=proy.op.get("ha_token", ""),
+        )
         return web.json_response({"ok": True, "paneles": paneles})
     except Exception as err:  # noqa: BLE001
         _LOG.warning("error listando paneles: %s", err)

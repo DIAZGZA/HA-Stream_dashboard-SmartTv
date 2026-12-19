@@ -1,6 +1,6 @@
 # Manifiesto del addon para Home Assistant OS.
 name: Proyector de Paneles
-version: "0.1.5"
+version: "0.1.6"
 slug: proyector_paneles
 description: Proyecta un panel de Home Assistant en una Smart TV (LG webOS por su navegador, o cualquier TV por DLNA)
 url: https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
@@ -18,6 +18,9 @@ panel_icon: mdi:cast-variant
 panel_title: Proyector
 map:
   - share:rw
+# Permite usar SUPERVISOR_TOKEN para hablar con el núcleo de HA a través del
+# proxy del Supervisor (http://supervisor/core), sin token manual.
+homeassistant_api: true
 options:
   base_url: "http://homeassistant.local:8123"
   ha_token: ""

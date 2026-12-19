@@ -3,7 +3,7 @@ import asyncio, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app import wol, webos, dlna
+from app import wol, webos, dlna, descubrir
 from app.main import url_panel, busca, Proyector
 
 
@@ -43,6 +43,34 @@ def test_dlna_descripcion():
     </serviceList></device></root>"""
     u = dlna.control_avtransport_de_xml(xml, "http://192.168.1.50:1980/desc.xml")
     assert u == "http://192.168.1.50:1980/upnp/control/AVTransport1"
+
+
+def test_descubrir_paneles():
+    # añade "Vista general" y normaliza las rutas; sin duplicar
+    ds = [{"url_path": "lovelace-tv", "title": "TV"},
+          {"url_path": "panel-sol", "title": ""},
+          {"url_path": "lovelace", "title": "Otra"}]
+    ps = descubrir.paneles_de_resultado(ds)
+    assert ps[0] == {"nombre": "Vista general", "ruta": "/lovelace"}
+    assert {"nombre": "TV", "ruta": "/lovelace-tv"} in ps
+    assert {"nombre": "panel-sol", "ruta": "/panel-sol"} in ps  # sin título -> usa la ruta
+    assert [p["ruta"] for p in ps].count("/lovelace") == 1      # no se repite
+
+
+def test_descubrir_websocket_url():
+    assert descubrir._url_websocket("http://supervisor/core") == "ws://supervisor/core/websocket"
+    assert descubrir._url_websocket("http://ha.local:8123") == "ws://ha.local:8123/api/websocket"
+    assert descubrir._url_websocket("https://ha.local:8123") == "wss://ha.local:8123/api/websocket"
+
+
+def test_descubrir_tv_de_descripcion():
+    xml = """<root xmlns="urn:schemas-upnp-org:device-1-0"><device>
+      <friendlyName>LG Salón</friendlyName></device></root>"""
+    assert descubrir.tv_de_descripcion(xml, "http://192.168.1.50:1980/d.xml") == \
+        {"nombre": "LG Salón", "host": "192.168.1.50"}
+    # sin nombre -> usa la IP; XML roto -> None
+    assert descubrir.tv_de_descripcion("<root/>", "http://1.2.3.4:80/d") == {"nombre": "1.2.3.4", "host": "1.2.3.4"}
+    assert descubrir.tv_de_descripcion("no es xml", "http://1.2.3.4/d") is None
 
 
 def test_url_y_busca():
