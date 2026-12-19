@@ -165,13 +165,11 @@ async def h_parar(req: web.Request) -> web.Response:
 # --- NUEVO: descubrir paneles de HA ---
 async def h_paneles(req: web.Request) -> web.Response:
     proy = req.app["proy"]
-    token = proy.op.get("ha_token")
-    if not token:
-        return web.json_response({"ok": False, "error": "falta ha_token en la configuración"})
     try:
-        paneles = await descubrir.listar_paneles(proy.base, token)
+        paneles = await descubrir.listar_paneles(proy.base, proy.op.get("ha_token", ""))
         return web.json_response({"ok": True, "paneles": paneles})
     except Exception as err:  # noqa: BLE001
+        _LOG.warning("error listando paneles: %s", err)
         return web.json_response({"ok": False, "error": str(err)})
 
 
@@ -181,6 +179,7 @@ async def h_tvs(req: web.Request) -> web.Response:
         tvs = await descubrir.descubrir_tvs()
         return web.json_response({"ok": True, "tvs": tvs})
     except Exception as err:  # noqa: BLE001
+        _LOG.warning("error descubriendo TVs: %s", err)
         return web.json_response({"ok": False, "error": str(err)})
 
 
