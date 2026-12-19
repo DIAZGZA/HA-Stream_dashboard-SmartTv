@@ -31,6 +31,14 @@ Ao lançá-lo, liga a TV (Wake-on-LAN) e mostra o painel escolhido:
    ```
 3. Instala o **Streaming dashboard panel**, configura-o (ver abaixo) e inicia-o.
 
+
+> Também podes usar o botão **«Adicionar ao meu Home Assistant»** acima.
+
+## Duas formas de usá-lo
+
+- **Suplemento (add-on):** projeta na TV LG (webOS) **ou por DLNA** em qualquer TV, com a sua própria página para encontrar painéis e TVs. É o que instalas acima.
+- **Integração (HACS):** configura-la em *Definições → Dispositivos e serviços* com **`config_flow`**: descobre a tua TV LG, escolhes o **painel de uma lista** e cria botões «Projetar painel» / «Desligar» e um serviço para automações. Faz a via webOS de forma nativa, sem tokens. Instala-a adicionando este repositório ao **HACS** (botão HACS acima) ou copiando `custom_components/streaming_dashboard_panel` para o teu `config/custom_components`.
+
 ## Configuração
 
 ```yaml

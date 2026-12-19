@@ -1,5 +1,7 @@
 # Configuración avanzada
 
+**🇪🇸 Español** · [🇬🇧 English](configuracion-avanzada.en.md) · [🇫🇷 Français](configuracion-avanzada.fr.md) · [🇮🇹 Italiano](configuracion-avanzada.it.md) · [🇩🇪 Deutsch](configuracion-avanzada.de.md) · [🇵🇹 Português](configuracion-avanzada.pt.md)
+
 Guía completa de **Streaming dashboard panel**: todas las opciones, cómo sacar la ruta de un panel, las dos rutas de proyección, la API del complemento y ejemplos de automatización.
 
 > ¿Algo no funciona? Mira **[Solución de errores](solucion-de-errores.md)**.

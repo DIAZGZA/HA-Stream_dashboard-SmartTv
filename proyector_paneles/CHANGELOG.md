@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.3
+- Cliente webOS: no cargar los certificados TLS por defecto (evita una llamada
+  bloqueante en el event loop; mismo arreglo que la integración 2.1.1).
+
 ## 2.0.2
 - **Botones de instalación en un clic** (badges «Añadir a mi Home Assistant») en
   el README, para añadir el repositorio de complementos sin copiar la URL.

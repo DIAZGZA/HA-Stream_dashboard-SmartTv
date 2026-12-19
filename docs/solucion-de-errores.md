@@ -1,5 +1,7 @@
 # Solución de errores
 
+**🇪🇸 Español** · [🇬🇧 English](solucion-de-errores.en.md) · [🇫🇷 Français](solucion-de-errores.fr.md) · [🇮🇹 Italiano](solucion-de-errores.it.md) · [🇩🇪 Deutsch](solucion-de-errores.de.md) · [🇵🇹 Português](solucion-de-errores.pt.md)
+
 Problemas frecuentes de **Streaming dashboard panel** y cómo resolverlos. Para el detalle de cada opción, mira **[Configuración avanzada](configuracion-avanzada.md)**.
 
 ## Dónde ver el error
@@ -69,3 +71,9 @@ La primera construcción descarga **Chromium, Xvfb y ffmpeg** (para la ruta DLNA
 ## El complemento no arranca tras editar `run.sh`
 
 Si editaste `run.sh` en Windows, puede haberse guardado con saltos de línea **CRLF**, y entonces el `#!/usr/bin/with-contenv sh` se rompe («not found»). Debe estar en **LF**. El repositorio incluye un `.gitattributes` que fuerza LF en `run.sh`; si lo editas a mano, guárdalo en LF.
+
+---
+
+## La integración registra «Detected blocking call» (SSL)
+
+Arreglado en la versión 2.1.1: el cliente webOS ya no carga los certificados por defecto en el event loop. Actualiza la integración (HACS → actualizar, o vuelve a copiar la carpeta) y reinicia Home Assistant.

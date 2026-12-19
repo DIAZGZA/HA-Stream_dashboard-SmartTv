@@ -31,6 +31,14 @@ Beim Start schaltet es den TV ein (Wake-on-LAN) und zeigt das gewählte Dashboar
    ```
 3. Installiere **Streaming dashboard panel**, richte es ein (siehe unten) und starte es.
 
+
+> Du kannst auch den Button **„Zu meinem Home Assistant hinzufügen“** oben benutzen.
+
+## Zwei Wege, es zu nutzen
+
+- **Add-on:** überträgt auf den LG-TV (webOS) **oder per DLNA** auf jeden TV, mit eigener Seite zum Finden von Dashboards und TVs. Das installierst du oben.
+- **Integration (HACS):** richte sie unter *Einstellungen → Geräte & Dienste* mit **`config_flow`** ein: sie findet deinen LG-TV, du wählst das **Dashboard aus einer Liste**, und sie legt Schaltflächen „Dashboard übertragen“ / „TV ausschalten“ und einen Dienst für Automatisierungen an. Den webOS-Weg macht sie nativ, ohne Tokens. Installiere sie, indem du dieses Repository zu **HACS** hinzufügst (HACS-Button oben) oder `custom_components/streaming_dashboard_panel` in dein `config/custom_components` kopierst.
+
 ## Konfiguration
 
 ```yaml

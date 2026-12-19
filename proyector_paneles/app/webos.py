@@ -76,7 +76,7 @@ class ClienteWebos:
     async def conectar(self) -> str | None:
         """Abre el websocket y se registra. Devuelve la client-key (nueva o la de antes)."""
         self._sesion = aiohttp.ClientSession()
-        sin_verificar = ssl.create_default_context()
+        sin_verificar = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         sin_verificar.check_hostname = False
         sin_verificar.verify_mode = ssl.CERT_NONE
         intentos = [
