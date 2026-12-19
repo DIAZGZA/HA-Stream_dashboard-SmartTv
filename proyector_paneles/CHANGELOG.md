@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.0.10
+- **Emparejamiento con la TV LG arreglado («403 User denied access»):** se usa el
+  manifiesto SSAP estándar (appId `com.lge.test` con su firma), el que aceptan las
+  TV LG. El manifiesto propio sin firma provocaba el rechazo.
+- Si la TV rechaza una clave guardada (p. ej. tras este cambio), el cliente la
+  descarta y vuelve a pedir permiso de cero.
+- Corrige la fuga «Unclosed client session» cuando el emparejamiento se rechazaba.
+
 ## 2.0.9
 - `base_url` se declara como texto (`str?`) en vez de `url?`: ahora el esquema
   acepta de verdad dejarlo **vacío**. Con `url?` seguía rechazando la cadena

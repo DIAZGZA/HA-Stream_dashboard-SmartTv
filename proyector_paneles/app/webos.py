@@ -76,35 +76,53 @@ class ClienteWebos:
     async def conectar(self) -> str | None:
         """Abre el websocket y se registra. Devuelve la client-key (nueva o la de antes)."""
         self._sesion = aiohttp.ClientSession()
-        sin_verificar = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        sin_verificar.check_hostname = False
-        sin_verificar.verify_mode = ssl.CERT_NONE
-        intentos = [
-            (f"wss://{self.host}:{WEBOS_PUERTO_WSS}", sin_verificar),
-            (f"ws://{self.host}:{WEBOS_PUERTO_WS}", None),
-        ]
-        ultimo: Exception | None = None
-        for url, ctx in intentos:
-            try:
-                self._ws = await asyncio.wait_for(
-                    self._sesion.ws_connect(url, ssl=ctx, heartbeat=30), self.timeout
-                )
+        try:
+            sin_verificar = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            sin_verificar.check_hostname = False
+            sin_verificar.verify_mode = ssl.CERT_NONE
+            intentos = [
+                (f"wss://{self.host}:{WEBOS_PUERTO_WSS}", sin_verificar),
+                (f"ws://{self.host}:{WEBOS_PUERTO_WS}", None),
+            ]
+            ultimo: Exception | None = None
+            for url, ctx in intentos:
+                try:
+                    self._ws = await asyncio.wait_for(
+                        self._sesion.ws_connect(url, ssl=ctx, heartbeat=30), self.timeout
+                    )
+                except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as err:
+                    ultimo = err
+                    continue
                 return await self._registrar()
-            except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as err:
-                ultimo = err
-        await self.cerrar()
-        raise WebosError(f"no se pudo conectar con la TV {self.host}: {ultimo}")
+            raise WebosError(f"no se pudo conectar con la TV {self.host}: {ultimo}")
+        except BaseException:
+            # pase lo que pase (incluido emparejamiento rechazado), no dejar
+            # la sesión aiohttp abierta («Unclosed client session»).
+            await self.cerrar()
+            raise
 
     async def _registrar(self) -> str | None:
+        try:
+            return await self._intento_registro(self.client_key)
+        except EmparejamientoRechazado:
+            # La clave guardada puede haber dejado de valer (p. ej. tras cambiar
+            # el manifiesto). Se descarta y se reintenta de cero para que la TV
+            # vuelva a mostrar el aviso de permiso.
+            if self.client_key:
+                self.client_key = None
+                return await self._intento_registro(None)
+            raise
+
+    async def _intento_registro(self, client_key: str | None) -> str | None:
         assert self._ws is not None
-        await self._ws.send_json(mensaje_registro(self.client_key))
+        await self._ws.send_json(mensaje_registro(client_key))
         # La TV responde con "registered" (ya aceptada) o pide PROMPT y luego registered.
         fin = asyncio.get_running_loop().time() + 40  # el usuario tiene que pulsar "Sí"
         while asyncio.get_running_loop().time() < fin:
             resp = await self._recibir(timeout=fin - asyncio.get_running_loop().time())
             tipo = resp.get("type")
             if tipo == "registered":
-                self.client_key = resp.get("payload", {}).get("client-key", self.client_key)
+                self.client_key = resp.get("payload", {}).get("client-key", client_key)
                 return self.client_key
             if tipo == "error":
                 raise EmparejamientoRechazado(resp.get("error", "rechazado"))
