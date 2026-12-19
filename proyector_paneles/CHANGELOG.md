@@ -1,0 +1,20 @@
+# Cambios
+
+## 2.0.1
+- **Nombre y marca:** el complemento pasa a llamarse **Streaming dashboard panel**.
+  Nuevo **logo e icono** (escaparate con una TV webOS mostrando un panel de
+  energía de Home Assistant).
+- **Arreglado el descubrimiento de paneles.** El addon no veía el
+  `SUPERVISOR_TOKEN` porque `run.sh` no usaba `with-contenv`; ahora sí, así que
+  «Buscar paneles de HA» funciona sin ningún token manual.
+- La página del addon busca tus **paneles de Home Assistant** y las **TVs de la
+  red** y te deja elegir de una lista (token automático del Supervisor,
+  `homeassistant_api: true`).
+- **`build.yaml` retirado**: la imagen base va ahora en el Dockerfile
+  (`ARG BUILD_FROM=ghcr.io/home-assistant/base:latest`), como pide Supervisor
+  2026.04. Se acabó el aviso de deprecación.
+- `ha_token` queda solo como opción para pruebas fuera de HAOS.
+
+## 0.1.0
+- Primera versión: proyecta un panel en la TV LG (navegador webOS) o por DLNA,
+  con encendido por Wake-on-LAN y vuelta atrás automática (`auto`).

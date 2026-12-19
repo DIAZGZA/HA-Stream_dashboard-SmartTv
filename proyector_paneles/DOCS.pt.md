@@ -1,4 +1,4 @@
-# Proyector de Paneles
+# Streaming dashboard panel
 
 [🇪🇸 Español](DOCS.md) · [🇬🇧 English](DOCS.en.md) · [🇫🇷 Français](DOCS.fr.md) · [🇮🇹 Italiano](DOCS.it.md) · [🇩🇪 Deutsch](DOCS.de.md) · **🇵🇹 Português**
 

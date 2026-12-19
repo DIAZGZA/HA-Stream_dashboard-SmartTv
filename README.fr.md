@@ -1,6 +1,8 @@
 <div align="center">
 
-# 📺 Proyector de Paneles · for Home Assistant
+<img src="logo.png" alt="Streaming dashboard panel" width="540">
+
+# 📺 Streaming dashboard panel · for Home Assistant
 
 Diffusez un tableau de bord Home Assistant sur votre Smart TV : dans le **navigateur de la TV LG (webOS)**, net et interactif, ou en **DLNA** sur n'importe quelle TV.
 
@@ -23,7 +25,7 @@ Au lancement, il allume la TV (Wake-on-LAN) et affiche le tableau de bord choisi
    ```
    https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
    ```
-3. Installez **Proyector de Paneles**, configurez-le (voir ci-dessous) et démarrez-le.
+3. Installez **Streaming dashboard panel**, configurez-le (voir ci-dessous) et démarrez-le.
 
 ## Configuration
 

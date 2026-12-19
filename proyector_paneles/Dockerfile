@@ -1,4 +1,6 @@
-ARG BUILD_FROM
+# Imagen base de Home Assistant (multi-arquitectura). Antes venía de build.yaml,
+# ahora se declara aquí (build.yaml quedó deprecado en Supervisor 2026.04).
+ARG BUILD_FROM=ghcr.io/home-assistant/base:latest
 FROM ${BUILD_FROM}
 
 # Chromium + Xvfb (pantalla oculta) + ffmpeg para la ruta DLNA (vídeo).

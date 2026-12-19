@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-NOMBRE = "Proyector de Paneles"
+NOMBRE = "Streaming dashboard panel"
 
 # --- webOS (navegador de la propia TV) ---
 WEBOS_PUERTO_WS = 3000       # ws:// sin cifrar
@@ -19,7 +19,7 @@ WEBOS_MANIFIESTO = {
             "created": "20060101",
             "appId": "com.diazgza.proyectorpaneles",
             "vendorId": "com.diazgza",
-            "localizedAppNames": {"": "Proyector de Paneles"},
+            "localizedAppNames": {"": "Streaming dashboard panel"},
             "localizedVendorNames": {"": "DIAZGZA"},
             "permissions": ["LAUNCH", "CONTROL_POWER", "READ_INSTALLED_APPS"],
             "serial": "0",

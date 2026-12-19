@@ -1,6 +1,8 @@
 <div align="center">
 
-# 📺 Proyector de Paneles · for Home Assistant
+<img src="logo.png" alt="Streaming dashboard panel" width="540">
+
+# 📺 Streaming dashboard panel · for Home Assistant
 
 Projeta um painel do Home Assistant na tua Smart TV: no **navegador da TV LG (webOS)**, nítido e interativo, ou por **DLNA** em qualquer TV.
 
@@ -23,7 +25,7 @@ Ao lançá-lo, liga a TV (Wake-on-LAN) e mostra o painel escolhido:
    ```
    https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
    ```
-3. Instala o **Proyector de Paneles**, configura-o (ver abaixo) e inicia-o.
+3. Instala o **Streaming dashboard panel**, configura-o (ver abaixo) e inicia-o.
 
 ## Configuração
 
