@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.6
+- Arregla «Server disconnected» cuando se había rellenado `ha_token`: dentro de
+  HAOS ahora se usa SIEMPRE primero el proxy del Supervisor (fiable) y la
+  conexión directa `base_url`+`ha_token` queda solo como plan B. Antes, al poner
+  `ha_token`, el addon intentaba una conexión directa que el HA detrás de SSL
+  rechazaba.
+- El error ahora indica en qué paso falla (al conectar / autenticar / token
+  rechazado / pidiendo los paneles), para diagnosticar mejor.
+
 ## 2.0.5
 - «Buscar paneles de HA» ahora **reintenta** si el núcleo de Home Assistant aún
   está arrancando (tras reconstruir o reiniciar el proxy del Supervisor corta la

@@ -76,47 +76,94 @@ def paneles_de_resultado(panels: dict, incluir_defecto: bool = True) -> list[dic
     return out
 
 
+def _origenes(base_url: str, token_manual: str) -> list[tuple[str, str, str]]:
+    """Orígenes (ws_url, token, etiqueta) a probar, EN ORDEN.
+
+    Dentro de HAOS lo normal y fiable es el proxy del Supervisor, así que va
+    PRIMERO aunque se haya rellenado `ha_token`. La conexión directa con
+    `base_url` + `ha_token` queda como plan B (p. ej. pruebas fuera de HAOS).
+    """
+    res: list[tuple[str, str, str]] = []
+    sup = os.environ.get("SUPERVISOR_TOKEN")
+    if sup:
+        res.append((_url_websocket(SUPERVISOR_CORE), sup, "proxy del Supervisor"))
+    if base_url and token_manual:
+        res.append((_url_websocket(base_url.rstrip("/")), token_manual, "conexión directa"))
+    return res
+
+
+class _FalloWS(Exception):
+    """Fallo en el websocket, con la etapa en que ocurrió."""
+
+    def __init__(self, etapa: str, causa: object):
+        super().__init__(f"{etapa} ({causa})")
+        self.etapa = etapa
+
+
 async def _pedir_paneles(ws_url: str, token: str, timeout: float) -> list[dict]:
     """Un intento: conecta, autentica en banda y pide `get_panels`."""
     async with aiohttp.ClientSession() as sesion:
-        async with sesion.ws_connect(ws_url, timeout=aiohttp.ClientTimeout(total=timeout)) as ws:
-            await ws.receive_json(timeout=timeout)  # auth_required
+        try:
+            ws = await sesion.ws_connect(ws_url, timeout=aiohttp.ClientTimeout(total=timeout))
+        except Exception as e:  # noqa: BLE001
+            raise _FalloWS("al conectar", e) from e
+        try:
+            try:
+                await ws.receive_json(timeout=timeout)  # auth_required
+            except Exception as e:  # noqa: BLE001
+                raise _FalloWS("esperando la autenticación (el núcleo cortó la conexión)", e) from e
             await ws.send_json({"type": "auth", "access_token": token})
-            auth = await ws.receive_json(timeout=timeout)
+            try:
+                auth = await ws.receive_json(timeout=timeout)
+            except Exception as e:  # noqa: BLE001
+                raise _FalloWS("durante la autenticación", e) from e
             if auth.get("type") != "auth_ok":
-                raise RuntimeError("Home Assistant rechazó el token")
+                raise _FalloWS("token rechazado", auth.get("message") or auth.get("type"))
             await ws.send_json({"id": 1, "type": "get_panels"})
             while True:
-                msg = await ws.receive_json(timeout=timeout)
+                try:
+                    msg = await ws.receive_json(timeout=timeout)
+                except Exception as e:  # noqa: BLE001
+                    raise _FalloWS("pidiendo los paneles (el núcleo cortó tras autenticar)", e) from e
                 if msg.get("id") == 1 and msg.get("type") == "result":
                     if not msg.get("success", True):
-                        raise RuntimeError(msg.get("error", {}).get("message", "error al listar paneles"))
+                        raise _FalloWS("al listar paneles", msg.get("error", {}).get("message"))
                     return paneles_de_resultado(msg.get("result", {}))
+        finally:
+            await ws.close()
 
 
 async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: float = 8.0,
                          intentos: int = 3) -> list[dict]:
     """Pide a Home Assistant todos los paneles de la barra lateral (get_panels).
 
-    Reintenta si la conexión se corta: justo tras reconstruir o reiniciar, el
-    núcleo de Home Assistant tarda un rato en estar listo y el proxy del
-    Supervisor corta la conexión («Server disconnected») hasta que arranca del
-    todo. En ese caso se lanza un mensaje claro en vez del error técnico.
+    Prueba primero el proxy del Supervisor y, si falla, la conexión directa.
+    Reintenta en cada origen: justo tras reconstruir o reiniciar, el núcleo de
+    Home Assistant tarda un rato en estar listo y la conexión se corta
+    («Server disconnected») hasta que arranca del todo.
     """
-    http_core, token = _origen(base_url, token_manual)
-    ws_url = _url_websocket(http_core)
-    ultimo: Exception | None = None
-    for intento in range(max(1, intentos)):
-        try:
-            return await _pedir_paneles(ws_url, token, timeout)
-        except (aiohttp.ClientError, asyncio.TimeoutError) as e:
-            ultimo = e
-            if intento < intentos - 1:
-                await asyncio.sleep(1.5)
+    origenes = _origenes(base_url, token_manual)
+    if not origenes:
+        raise RuntimeError(
+            "No hay forma de conectar: no se encontró el token del Supervisor "
+            "(¿`run.sh` sin `with-contenv`?) y no se indicó base_url + ha_token."
+        )
+    ultimo: tuple[str, _FalloWS] | None = None
+    for ws_url, token, etiqueta in origenes:
+        for intento in range(max(1, intentos)):
+            try:
+                return await _pedir_paneles(ws_url, token, timeout)
+            except _FalloWS as e:
+                ultimo = (etiqueta, e)
+                if e.etapa == "token rechazado":
+                    break  # reintentar no ayuda; pasa al siguiente origen
+                if intento < intentos - 1:
+                    await asyncio.sleep(1.2)
+    etq, err = ultimo  # type: ignore[misc]
     raise RuntimeError(
-        "No se pudo conectar con el núcleo de Home Assistant. Si acabas de "
-        "reconstruir o reiniciar, espera a que termine de arrancar y vuelve a "
-        f"pulsar «Buscar paneles». (detalle: {ultimo})"
+        f"No se pudieron listar los paneles (vía {etq}): {err}. Si acabas de "
+        "reconstruir o reiniciar, espera a que Home Assistant termine de arrancar "
+        "y vuelve a pulsar «Buscar paneles»."
     )
 
 
