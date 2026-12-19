@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.0.5
+- «Buscar paneles de HA» ahora **reintenta** si el núcleo de Home Assistant aún
+  está arrancando (tras reconstruir o reiniciar el proxy del Supervisor corta la
+  conexión y se veía «Server disconnected»); si no lo consigue, muestra un mensaje
+  claro pidiendo esperar a que arranque, en vez del error técnico.
+
 ## 2.0.4
 - «Buscar paneles de HA» ahora lista **todos** los paneles de la barra lateral
   (Energía, Mapa, Registro, Historial… además de tus dashboards), usando

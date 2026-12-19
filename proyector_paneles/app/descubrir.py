@@ -9,6 +9,7 @@ con ella se habla con el núcleo a través del proxy del Supervisor
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 from urllib.parse import urlparse
@@ -75,10 +76,8 @@ def paneles_de_resultado(panels: dict, incluir_defecto: bool = True) -> list[dic
     return out
 
 
-async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: float = 8.0) -> list[dict]:
-    """Pide a Home Assistant todos los paneles de la barra lateral (get_panels)."""
-    http_core, token = _origen(base_url, token_manual)
-    ws_url = _url_websocket(http_core)
+async def _pedir_paneles(ws_url: str, token: str, timeout: float) -> list[dict]:
+    """Un intento: conecta, autentica en banda y pide `get_panels`."""
     async with aiohttp.ClientSession() as sesion:
         async with sesion.ws_connect(ws_url, timeout=aiohttp.ClientTimeout(total=timeout)) as ws:
             await ws.receive_json(timeout=timeout)  # auth_required
@@ -93,6 +92,32 @@ async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: fl
                     if not msg.get("success", True):
                         raise RuntimeError(msg.get("error", {}).get("message", "error al listar paneles"))
                     return paneles_de_resultado(msg.get("result", {}))
+
+
+async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: float = 8.0,
+                         intentos: int = 3) -> list[dict]:
+    """Pide a Home Assistant todos los paneles de la barra lateral (get_panels).
+
+    Reintenta si la conexión se corta: justo tras reconstruir o reiniciar, el
+    núcleo de Home Assistant tarda un rato en estar listo y el proxy del
+    Supervisor corta la conexión («Server disconnected») hasta que arranca del
+    todo. En ese caso se lanza un mensaje claro en vez del error técnico.
+    """
+    http_core, token = _origen(base_url, token_manual)
+    ws_url = _url_websocket(http_core)
+    ultimo: Exception | None = None
+    for intento in range(max(1, intentos)):
+        try:
+            return await _pedir_paneles(ws_url, token, timeout)
+        except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+            ultimo = e
+            if intento < intentos - 1:
+                await asyncio.sleep(1.5)
+    raise RuntimeError(
+        "No se pudo conectar con el núcleo de Home Assistant. Si acabas de "
+        "reconstruir o reiniciar, espera a que termine de arrancar y vuelve a "
+        f"pulsar «Buscar paneles». (detalle: {ultimo})"
+    )
 
 
 # ---------------------------------------------------------------- TVs en la red
