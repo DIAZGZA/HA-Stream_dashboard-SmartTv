@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.9
+- `base_url` se declara como texto (`str?`) en vez de `url?`: ahora el esquema
+  acepta de verdad dejarlo **vacío**. Con `url?` seguía rechazando la cadena
+  vacía («expected a URL»). base_url solo se usa como plan B.
+
 ## 2.0.8
 - `base_url` pasa a ser opcional en el esquema: ya se puede **dejar vacío** dentro
   de HAOS (antes el addon no dejaba guardar con «expected a URL»). El valor por
