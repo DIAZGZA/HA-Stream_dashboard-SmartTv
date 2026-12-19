@@ -134,13 +134,14 @@ async def _pedir_paneles(ws_url: str, token: str, timeout: float) -> list[dict]:
 
 
 async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: float = 8.0,
-                         intentos: int = 3) -> list[dict]:
+                         intentos: int = 6) -> list[dict]:
     """Pide a Home Assistant todos los paneles de la barra lateral (get_panels).
 
     Prueba primero el proxy del Supervisor y, si falla, la conexión directa.
-    Reintenta en cada origen: justo tras reconstruir o reiniciar, el núcleo de
-    Home Assistant tarda un rato en estar listo y la conexión se corta
-    («Server disconnected») hasta que arranca del todo.
+    Reintenta en cada origen con espera creciente (hasta ~25 s en total): justo
+    tras reconstruir o reiniciar, el núcleo de Home Assistant tarda un rato en
+    estar listo y la conexión se corta («Server disconnected») hasta que arranca
+    del todo.
     """
     origenes = _origenes(base_url, token_manual)
     if not origenes:
@@ -158,7 +159,7 @@ async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: fl
                 if e.etapa == "token rechazado":
                     break  # reintentar no ayuda; pasa al siguiente origen
                 if intento < intentos - 1:
-                    await asyncio.sleep(1.2)
+                    await asyncio.sleep(min(2 + intento, 6))  # espera creciente
     etq, err = ultimo  # type: ignore[misc]
     raise RuntimeError(
         f"No se pudieron listar los paneles (vía {etq}): {err}. Si acabas de "

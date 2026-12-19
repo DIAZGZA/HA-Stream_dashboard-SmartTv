@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.7
+- Reintentos más pacientes al buscar paneles (hasta ~25 s con espera creciente),
+  para aguantar el minuto que tarda Home Assistant en arrancar tras reconstruir
+  o reiniciar, en vez de rendirse a los pocos segundos.
+
 ## 2.0.6
 - Arregla «Server disconnected» cuando se había rellenado `ha_token`: dentro de
   HAOS ahora se usa SIEMPRE primero el proxy del Supervisor (fiable) y la
