@@ -10,6 +10,7 @@ Proyecta un panel de Home Assistant en tu Smart TV: en el **navegador de la TV L
 
 
 [![Abrir tu instancia de Home Assistant y añadir este repositorio de complementos.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDIAZGZA%2FHA-Stream_dashboard-SmartTv)
+[![Abrir en HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DIAZGZA&repository=HA-Stream_dashboard-SmartTv&category=integration)
 
 </div>
 
@@ -29,6 +30,13 @@ Cuando lo lanzas, enciende la TV (Wake-on-LAN) y muestra el panel que elijas:
    https://github.com/DIAZGZA/HA-Stream_dashboard-SmartTv
    ```
 3. Instala **Streaming dashboard panel**, configúralo (ver abajo) y arráncalo.
+
+> También puedes usar el botón **«Añadir a mi Home Assistant»** de arriba.
+
+## Dos formas de usarlo
+
+- **Complemento (addon):** proyecta en la TV LG (webOS) **o por DLNA** en cualquier TV, con su propia página para buscar paneles y TVs. Es lo que instalas arriba.
+- **Integración (HACS):** la configuras desde *Ajustes → Dispositivos y servicios* con **`config_flow`**: descubre tu TV LG, eliges el **panel de una lista** y crea botones «Proyectar panel» / «Apagar» y un servicio para automatizar. Hace la ruta webOS de forma nativa, sin tokens. Instálala añadiendo este repositorio a **HACS** (botón HACS de arriba) o copiando `custom_components/streaming_dashboard_panel` en tu `config/custom_components`.
 
 ## Configuración
 

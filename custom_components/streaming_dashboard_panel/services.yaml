@@ -1,0 +1,11 @@
+project_panel:
+  target:
+    entity:
+      domain: button
+      integration: streaming_dashboard_panel
+  fields:
+    panel:
+      required: true
+      example: "/lovelace-tv/0"
+      selector:
+        text:

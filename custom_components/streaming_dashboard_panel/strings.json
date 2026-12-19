@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Streaming dashboard panel",
+        "description": "Pick your LG (webOS) TV, give it a name and choose the panel to cast. The TV will ask for permission on screen the first time: accept it with the remote.",
+        "data": {
+          "host": "TV (choose one found on the network or type its IP)",
+          "name": "Name",
+          "mac": "MAC (optional, to turn it on with Wake-on-LAN)",
+          "panel": "Panel to cast"
+        }
+      }
+    },
+    "error": {
+      "pairing": "The TV did not confirm permission. Accept the prompt on the TV screen and try again.",
+      "cannot_connect": "Could not reach the TV. Check the IP and that the TV is on and on the same network."
+    },
+    "abort": {
+      "already_configured": "This TV is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Streaming dashboard panel",
+        "data": {
+          "panel": "Panel to cast",
+          "mac": "MAC (optional, Wake-on-LAN)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "project": { "name": "Cast panel" },
+      "turn_off": { "name": "Turn off TV" }
+    },
+    "binary_sensor": {
+      "reachable": { "name": "Reachable" }
+    }
+  },
+  "services": {
+    "project_panel": {
+      "name": "Cast panel",
+      "description": "Casts a specific Home Assistant panel on the TV.",
+      "fields": {
+        "panel": {
+          "name": "Panel",
+          "description": "Path of the panel, e.g. /lovelace-tv/0."
+        }
+      }
+    }
+  }
+}

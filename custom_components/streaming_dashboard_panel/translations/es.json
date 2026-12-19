@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Streaming dashboard panel",
+        "description": "Elige tu TV LG (webOS), ponle un nombre y escoge el panel que quieres proyectar. La primera vez la TV pedirá permiso en pantalla: acéptalo con el mando.",
+        "data": {
+          "host": "TV (elige una encontrada en la red o escribe su IP)",
+          "name": "Nombre",
+          "mac": "MAC (opcional, para encenderla con Wake-on-LAN)",
+          "panel": "Panel a proyectar"
+        }
+      }
+    },
+    "error": {
+      "pairing": "La TV no confirmó el permiso. Acéptalo en la pantalla de la TV y vuelve a intentarlo.",
+      "cannot_connect": "No se pudo contactar con la TV. Revisa la IP y que la TV esté encendida y en la misma red."
+    },
+    "abort": {
+      "already_configured": "Esta TV ya está configurada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Streaming dashboard panel",
+        "data": {
+          "panel": "Panel a proyectar",
+          "mac": "MAC (opcional, Wake-on-LAN)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "project": { "name": "Proyectar panel" },
+      "turn_off": { "name": "Apagar la TV" }
+    },
+    "binary_sensor": {
+      "reachable": { "name": "Accesible" }
+    }
+  },
+  "services": {
+    "project_panel": {
+      "name": "Proyectar panel",
+      "description": "Proyecta un panel concreto de Home Assistant en la TV.",
+      "fields": {
+        "panel": {
+          "name": "Panel",
+          "description": "Ruta del panel, p. ej. /lovelace-tv/0."
+        }
+      }
+    }
+  }
+}
