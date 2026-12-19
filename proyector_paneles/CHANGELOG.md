@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.2
+- **Botones de instalación en un clic** (badges «Añadir a mi Home Assistant») en
+  el README, para añadir el repositorio de complementos sin copiar la URL.
+
 ## 2.0.1
 - **Nombre y marca:** el complemento pasa a llamarse **Streaming dashboard panel**.
   Nuevo **logo e icono** (escaparate con una TV webOS mostrando un panel de

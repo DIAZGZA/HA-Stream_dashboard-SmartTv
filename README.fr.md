@@ -8,6 +8,9 @@ Diffusez un tableau de bord Home Assistant sur votre Smart TV : dans le **naviga
 
 [🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md) · **🇫🇷 Français** · [🇮🇹 Italiano](README.it.md) · [🇩🇪 Deutsch](README.de.md) · [🇵🇹 Português](README.pt.md)
 
+
+[![Ouvrir votre instance Home Assistant et ajouter ce dépôt de modules.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDIAZGZA%2FHA-Stream_dashboard-SmartTv)
+
 </div>
 
 ## Ce qu'il fait
