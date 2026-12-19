@@ -56,7 +56,11 @@ rest_command:
     payload: '{"tv":"Salón","panel":"Principal"}'
 ```
 
-Documentación completa: [DOCS.md](proyector_paneles/DOCS.md).
+## Documentación
+
+- **[Configuración avanzada](docs/configuracion-avanzada.md)** — todas las opciones, rutas de paneles, las dos vías (webOS/DLNA), API y automatizaciones.
+- **[Solución de errores](docs/solucion-de-errores.md)** — qué hacer cuando algo falla.
+- [Índice de documentación](DOCS.md) · [Doc del complemento](proyector_paneles/DOCS.md).
 
 ## Créditos
 
