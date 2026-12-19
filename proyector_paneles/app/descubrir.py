@@ -48,31 +48,35 @@ def _url_websocket(http_core: str) -> str:
     return base + cola
 
 
-def paneles_de_resultado(dashboards: list[dict], incluir_defecto: bool = True) -> list[dict]:
-    """De la respuesta de `lovelace/dashboards/list` saca [{nombre, ruta}].
+# Paneles del sistema que no tiene sentido proyectar en la TV.
+PANELES_SALTAR = {"config", "developer-tools", "developer_tools", "profile"}
 
-    El panel por defecto (Vista general) no aparece en esa lista, así que se
-    añade a mano salvo que ya exista uno con esa ruta.
+
+def paneles_de_resultado(panels: dict, incluir_defecto: bool = True) -> list[dict]:
+    """De la respuesta de `get_panels` saca [{nombre, ruta}].
+
+    `get_panels` devuelve TODOS los paneles de la barra lateral (Energía, Mapa,
+    Registro, Historial y tus dashboards de Lovelace), indexados por url_path.
     """
     out: list[dict] = []
-    if incluir_defecto:
-        out.append({"nombre": "Vista general", "ruta": "/lovelace"})
-    for d in dashboards or []:
-        url = d.get("url_path")
-        if not url:
-            continue
-        out.append({"nombre": d.get("title") or url, "ruta": "/" + url.lstrip("/")})
     vistas: set[str] = set()
-    unicas: list[dict] = []
-    for p in out:
-        if p["ruta"] not in vistas:
-            vistas.add(p["ruta"])
-            unicas.append(p)
-    return unicas
+    for url_path, p in (panels or {}).items():
+        if not url_path or url_path in PANELES_SALTAR:
+            continue
+        titulo = (p.get("title") if isinstance(p, dict) else None) or \
+            url_path.replace("-", " ").replace("_", " ").title()
+        ruta = "/" + url_path.lstrip("/")
+        if ruta not in vistas:
+            vistas.add(ruta)
+            out.append({"nombre": titulo, "ruta": ruta})
+    if incluir_defecto and "/lovelace" not in vistas:
+        out.insert(0, {"nombre": "Vista general", "ruta": "/lovelace"})
+    out.sort(key=lambda x: x["nombre"].lower())
+    return out
 
 
 async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: float = 8.0) -> list[dict]:
-    """Pide a Home Assistant la lista de dashboards de Lovelace."""
+    """Pide a Home Assistant todos los paneles de la barra lateral (get_panels)."""
     http_core, token = _origen(base_url, token_manual)
     ws_url = _url_websocket(http_core)
     async with aiohttp.ClientSession() as sesion:
@@ -82,13 +86,13 @@ async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: fl
             auth = await ws.receive_json(timeout=timeout)
             if auth.get("type") != "auth_ok":
                 raise RuntimeError("Home Assistant rechazó el token")
-            await ws.send_json({"id": 1, "type": "lovelace/dashboards/list"})
+            await ws.send_json({"id": 1, "type": "get_panels"})
             while True:
                 msg = await ws.receive_json(timeout=timeout)
                 if msg.get("id") == 1 and msg.get("type") == "result":
                     if not msg.get("success", True):
-                        raise RuntimeError(msg.get("error", {}).get("message", "error al listar dashboards"))
-                    return paneles_de_resultado(msg.get("result", []))
+                        raise RuntimeError(msg.get("error", {}).get("message", "error al listar paneles"))
+                    return paneles_de_resultado(msg.get("result", {}))
 
 
 # ---------------------------------------------------------------- TVs en la red

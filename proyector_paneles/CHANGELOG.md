@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.4
+- «Buscar paneles de HA» ahora lista **todos** los paneles de la barra lateral
+  (Energía, Mapa, Registro, Historial… además de tus dashboards), usando
+  `get_panels` en vez de solo los dashboards de Lovelace.
+
 ## 2.0.3
 - Cliente webOS: no cargar los certificados TLS por defecto (evita una llamada
   bloqueante en el event loop; mismo arreglo que la integración 2.1.1).

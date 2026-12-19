@@ -91,22 +91,33 @@ async def descubrir_tvs(hass: HomeAssistant, timeout: float = 4.0) -> list[dict]
     return sorted(tvs.values(), key=lambda t: t["nombre"])
 
 
-def listar_paneles(hass: HomeAssistant) -> list[dict]:
-    """Devuelve [{'value': ruta, 'label': nombre}] con los dashboards de Lovelace.
+# Paneles del sistema que no tiene sentido proyectar en la TV.
+_SALTAR = {"config", "developer-tools", "profile", "developer_tools"}
 
-    Defensivo: la estructura interna de 'lovelace' ha cambiado entre versiones.
+
+def listar_paneles(hass: HomeAssistant) -> list[dict]:
+    """Devuelve [{'value': ruta, 'label': nombre}] con TODOS los paneles de la barra lateral.
+
+    Lee `hass.data['frontend_panels']`, que incluye Energía, Mapa, Registro,
+    Historial y tus dashboards de Lovelace. Defensivo con la estructura interna.
     """
-    opciones = [{"value": "/lovelace", "label": "Vista general"}]
-    data = hass.data.get("lovelace")
-    dashboards = getattr(data, "dashboards", None)
-    if dashboards is None and isinstance(data, dict):
-        dashboards = data.get("dashboards")
-    for url_path, obj in (dashboards or {}).items():
-        if not url_path:  # el panel por defecto ya está añadido
+    opciones: list[dict] = []
+    vistas: set[str] = set()
+    paneles = hass.data.get("frontend_panels") or {}
+    for url_path, panel in paneles.items():
+        if not url_path or url_path in _SALTAR:
             continue
-        titulo = url_path
-        cfg = getattr(obj, "config", None)
-        if isinstance(cfg, dict) and cfg.get("title"):
-            titulo = cfg["title"]
-        opciones.append({"value": "/" + url_path.lstrip("/"), "label": titulo})
+        titulo = getattr(panel, "sidebar_title", None)
+        if not titulo and isinstance(panel, dict):
+            titulo = panel.get("title")
+        if not titulo:
+            titulo = url_path.replace("-", " ").replace("_", " ").title()
+        ruta = "/" + url_path.lstrip("/")
+        if ruta not in vistas:
+            vistas.add(ruta)
+            opciones.append({"value": ruta, "label": titulo})
+    # garantizar el panel por defecto
+    if "/lovelace" not in vistas:
+        opciones.insert(0, {"value": "/lovelace", "label": "Vista general"})
+    opciones.sort(key=lambda o: o["label"].lower())
     return opciones

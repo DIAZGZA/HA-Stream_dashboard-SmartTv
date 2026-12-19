@@ -46,15 +46,21 @@ def test_dlna_descripcion():
 
 
 def test_descubrir_paneles():
-    # añade "Vista general" y normaliza las rutas; sin duplicar
-    ds = [{"url_path": "lovelace-tv", "title": "TV"},
-          {"url_path": "panel-sol", "title": ""},
-          {"url_path": "lovelace", "title": "Otra"}]
-    ps = descubrir.paneles_de_resultado(ds)
-    assert ps[0] == {"nombre": "Vista general", "ruta": "/lovelace"}
-    assert {"nombre": "TV", "ruta": "/lovelace-tv"} in ps
-    assert {"nombre": "panel-sol", "ruta": "/panel-sol"} in ps  # sin título -> usa la ruta
-    assert [p["ruta"] for p in ps].count("/lovelace") == 1      # no se repite
+    # get_panels devuelve un dict por url_path; incluye paneles del sistema (energy)
+    panels = {
+        "lovelace": {"title": None, "component_name": "lovelace"},
+        "energy": {"title": "Energía", "component_name": "energy"},
+        "lovelace-tv": {"title": "TV", "component_name": "lovelace"},
+        "config": {"title": "Ajustes"},        # debe saltarse
+        "panel-sol": {"title": None},           # sin título -> desde la ruta
+    }
+    ps = descubrir.paneles_de_resultado(panels)
+    rutas = [p["ruta"] for p in ps]
+    assert "/energy" in rutas and {"nombre": "Energía", "ruta": "/energy"} in ps
+    assert "/lovelace-tv" in rutas
+    assert "/config" not in rutas              # panel de sistema, saltado
+    assert {"nombre": "Panel Sol", "ruta": "/panel-sol"} in ps  # título desde la ruta
+    assert rutas.count("/lovelace") == 1       # no se duplica el por defecto
 
 
 def test_descubrir_websocket_url():
