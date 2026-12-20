@@ -61,16 +61,30 @@ def busca(lista: list[dict], nombre: str, clave: str = "nombre") -> dict | None:
 class Proyector:
     def __init__(self, opciones: dict):
         self.op = opciones
-        self.base = opciones.get("base_url", "http://homeassistant.local:8123")
+        self.base = opciones.get("base_url", "")
         self.paneles = opciones.get("paneles", [])
         self.tvs = opciones.get("tvs", [])
         self._render: RenderHLS | None = None
+        self._base_cache: str | None = None
 
-    def _url(self, panel: str) -> str:
+    async def _resolver_base(self) -> str:
+        """URL con la que la TV abre Home Assistant: la de 'base_url' o, si está
+        vacía, la que Home Assistant diga de sí mismo (internal/external)."""
+        if (self.base or "").strip():
+            return self.base.strip().rstrip("/")
+        if not self._base_cache:
+            self._base_cache = await descubrir.url_base_de_ha(
+                self.base, self.op.get("ha_token", "")
+            )
+        return self._base_cache
+
+    def _ruta_de(self, panel: str) -> str:
+        if panel.startswith("/"):
+            return panel
         p = busca(self.paneles, panel) or (self.paneles[0] if self.paneles else None)
         if not p:
             raise web.HTTPBadRequest(text="no hay paneles configurados")
-        return url_panel(self.base, p["ruta"])
+        return p["ruta"]
 
     # ---- ruta A: navegador de la TV ----
     async def por_webos(self, tv: dict, url: str) -> None:
@@ -120,7 +134,12 @@ class Proyector:
             else:
                 raise web.HTTPBadRequest(text=f"no conozco la TV {tv_nombre!r}")
         # CAMBIO 3: si el panel empieza por "/" se trata como ruta directa
-        url = url_panel(self.base, panel) if panel.startswith("/") else self._url(panel)
+        ruta_panel = self._ruta_de(panel)
+        try:
+            base = await self._resolver_base()
+        except Exception as err:  # noqa: BLE001
+            raise web.HTTPBadGateway(text=json.dumps({"ok": False, "error": str(err)}))
+        url = url_panel(base, ruta_panel)
         quiere = ruta or tv.get("ruta_preferida", "auto")
         errores = {}
         rutas = {"webos": ["webos"], "dlna": ["dlna"]}.get(quiere, ["webos", "dlna"])

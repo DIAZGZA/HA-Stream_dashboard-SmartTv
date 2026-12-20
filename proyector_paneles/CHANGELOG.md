@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.0.11
+- Arregla la URL que se abre en la TV: con `base_url` vacío se abría `http://energy`
+  (solo la ruta). Ahora, si `base_url` está vacío, el complemento pregunta a Home
+  Assistant su propia dirección (`get_config` → internal/external URL) y la
+  antepone, así la TV abre `http://.../energy` completo. También puedes fijar
+  `base_url` a mano para forzar la URL que abre la TV.
+
 ## 2.0.10
 - **Emparejamiento con la TV LG arreglado («403 User denied access»):** se usa el
   manifiesto SSAP estándar (appId `com.lge.test` con su firma), el que aceptan las

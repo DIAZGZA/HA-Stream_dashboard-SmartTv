@@ -100,8 +100,8 @@ class _FalloWS(Exception):
         self.etapa = etapa
 
 
-async def _pedir_paneles(ws_url: str, token: str, timeout: float) -> list[dict]:
-    """Un intento: conecta, autentica en banda y pide `get_panels`."""
+async def _pedir(ws_url: str, token: str, timeout: float, tipo: str):
+    """Conecta, autentica en banda y manda un comando; devuelve msg['result']."""
     async with aiohttp.ClientSession() as sesion:
         try:
             ws = await sesion.ws_connect(ws_url, timeout=aiohttp.ClientTimeout(total=timeout))
@@ -119,18 +119,23 @@ async def _pedir_paneles(ws_url: str, token: str, timeout: float) -> list[dict]:
                 raise _FalloWS("durante la autenticación", e) from e
             if auth.get("type") != "auth_ok":
                 raise _FalloWS("token rechazado", auth.get("message") or auth.get("type"))
-            await ws.send_json({"id": 1, "type": "get_panels"})
+            await ws.send_json({"id": 1, "type": tipo})
             while True:
                 try:
                     msg = await ws.receive_json(timeout=timeout)
                 except Exception as e:  # noqa: BLE001
-                    raise _FalloWS("pidiendo los paneles (el núcleo cortó tras autenticar)", e) from e
+                    raise _FalloWS("esperando la respuesta (el núcleo cortó tras autenticar)", e) from e
                 if msg.get("id") == 1 and msg.get("type") == "result":
                     if not msg.get("success", True):
-                        raise _FalloWS("al listar paneles", msg.get("error", {}).get("message"))
-                    return paneles_de_resultado(msg.get("result", {}))
+                        raise _FalloWS("en la respuesta", msg.get("error", {}).get("message"))
+                    return msg.get("result")
         finally:
             await ws.close()
+
+
+async def _pedir_paneles(ws_url: str, token: str, timeout: float) -> list[dict]:
+    """Un intento: conecta, autentica en banda y pide `get_panels`."""
+    return paneles_de_resultado(await _pedir(ws_url, token, timeout, "get_panels") or {})
 
 
 async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: float = 8.0,
@@ -165,6 +170,46 @@ async def listar_paneles(base_url: str = "", token_manual: str = "", timeout: fl
         f"No se pudieron listar los paneles (vía {etq}): {err}. Si acabas de "
         "reconstruir o reiniciar, espera a que Home Assistant termine de arrancar "
         "y vuelve a pulsar «Buscar paneles»."
+    )
+
+
+async def url_base_de_ha(base_url: str = "", token_manual: str = "", timeout: float = 8.0,
+                         intentos: int = 4) -> str:
+    """Devuelve la URL con la que la TV puede abrir Home Assistant.
+
+    Si `base_url` está puesto, se usa tal cual (lo que el usuario quiera que abra
+    la TV). Si está vacío, se le pregunta a Home Assistant su propia dirección
+    (`get_config` → `internal_url` y, si no, `external_url`).
+    """
+    if (base_url or "").strip():
+        return base_url.strip().rstrip("/")
+    origenes = _origenes(base_url, token_manual)
+    if not origenes:
+        raise RuntimeError(
+            "No sé la dirección de Home Assistant. Pon «base_url» en la "
+            "configuración del complemento (p. ej. http://homeassistantpi:8123)."
+        )
+    ultimo: tuple[str, _FalloWS] | None = None
+    for ws_url, token, etiqueta in origenes:
+        for intento in range(max(1, intentos)):
+            try:
+                cfg = await _pedir(ws_url, token, timeout, "get_config") or {}
+                url = (cfg.get("internal_url") or cfg.get("external_url") or "").rstrip("/")
+                if url:
+                    return url
+                raise _FalloWS("sin URL en la configuración",
+                               "internal_url/external_url vacíos en Home Assistant")
+            except _FalloWS as e:
+                ultimo = (etiqueta, e)
+                if e.etapa in ("token rechazado", "sin URL en la configuración"):
+                    break
+                if intento < intentos - 1:
+                    await asyncio.sleep(min(2 + intento, 6))
+    etq, err = ultimo  # type: ignore[misc]
+    raise RuntimeError(
+        f"No pude obtener la dirección de Home Assistant (vía {etq}): {err}. "
+        "Pon «base_url» en la configuración del complemento con la dirección de "
+        "tu Home Assistant (p. ej. http://homeassistantpi:8123)."
     )
 
 
