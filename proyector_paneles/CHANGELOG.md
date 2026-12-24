@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.14
+- Arreglo de arranque: la ruta `/hls` registraba HEAD dos veces y el add-on no
+  iniciaba (`method HEAD is already registered`). `web.get` ya atiende HEAD.
+
 ## 2.0.13
 - **DLNA ahora usa MPEG-TS en vez de HLS.** Los reproductores DLNA de LG (webOS)
   aceptan el stream pero daban `Play falló: HTTP 500` con HLS. Ahora el panel se

@@ -330,8 +330,7 @@ def crear_app() -> web.Application:
         web.post("/parar", h_parar),
         web.get("/paneles", h_paneles),   # NUEVO
         web.get("/tvs", h_tvs),           # NUEVO
-        web.get("/hls/{nombre}", h_media),
-        web.head("/hls/{nombre}", h_media),
+        web.get("/hls/{nombre}", h_media),  # web.get ya atiende también HEAD
     ])
     return app
 
