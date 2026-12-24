@@ -192,20 +192,26 @@ class RenderHLS:
                              "login): %s", err)
         await asyncio.sleep(3.0)  # que cargue el panel
 
-        m3u8 = self.salida / "panel.m3u8"
+        # MPEG-TS progresivo (un fichero que crece) en vez de HLS: los
+        # reproductores DLNA de LG suelen reproducir TS pero NO HLS. Se añade una
+        # pista de audio silencioso porque algunas TVs rechazan vídeo sin audio.
+        ts = self.salida / "panel.ts"
         await self._lanzar(
-            "ffmpeg", "-y", "-f", "x11grab", "-draw_mouse", "0",
+            "ffmpeg", "-y",
+            "-f", "x11grab", "-draw_mouse", "0",
             "-video_size", f"{self.ancho}x{self.alto}", "-framerate", str(self.fps),
             "-i", self.display,
+            "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
             "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",
-            "-pix_fmt", "yuv420p", "-g", str(self.fps * 2), "-f", "hls",
-            "-hls_time", "2", "-hls_list_size", "6", "-hls_flags", "delete_segments",
-            str(m3u8), entorno=entorno,
+            "-pix_fmt", "yuv420p", "-g", str(self.fps * 2),
+            "-c:a", "aac", "-b:a", "64k",
+            "-f", "mpegts", "-muxdelay", "0", "-muxpreload", "0",
+            str(ts), entorno=entorno,
         )
 
-        for _ in range(50):  # esperar a que exista la lista
-            if m3u8.exists():
-                return "panel.m3u8"
+        for _ in range(100):  # esperar a que empiece a grabar
+            if ts.exists() and ts.stat().st_size > 64 * 1024:
+                return "panel.ts"
             await asyncio.sleep(0.2)
         await self.parar()
         raise RenderError("ffmpeg no generó el vídeo")

@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.13
+- **DLNA ahora usa MPEG-TS en vez de HLS.** Los reproductores DLNA de LG (webOS)
+  aceptan el stream pero daban `Play falló: HTTP 500` con HLS. Ahora el panel se
+  envía como **MPEG-TS progresivo** (con audio silencioso, que algunas TVs exigen)
+  servido en streaming, con **metadatos DIDL-Lite y `protocolInfo`** en el
+  `SetAVTransportURI` y las **cabeceras DLNA** (`contentFeatures`/`transferMode`).
+- El error del `Play` ahora incluye el **código de error UPnP** real, para
+  diagnosticar si una TV concreta sigue sin reproducir.
+
 ## 2.0.12
 - **Vía DLNA (vídeo) con sesión iniciada.** Pensada para TVs cuyo navegador es
   demasiado viejo para el frontend de Home Assistant (p. ej. LG webOS, que muestra

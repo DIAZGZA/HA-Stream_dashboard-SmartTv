@@ -7,6 +7,7 @@ responde, cae al vídeo por DLNA.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import socket
@@ -205,6 +206,53 @@ async def h_tvs(req: web.Request) -> web.Response:
         return web.json_response({"ok": False, "error": str(err)})
 
 
+async def h_media(req: web.Request) -> web.StreamResponse:
+    """Sirve el vídeo MPEG-TS que crece (panel.ts) a la TV por DLNA, en streaming.
+
+    Añade las cabeceras DLNA que esperan los reproductores (LG incluido) y, en el
+    GET, va enviando los bytes a medida que ffmpeg los escribe («tail -f»)."""
+    nombre = req.match_info["nombre"]
+    ruta = HLS_DIR / nombre
+    headers = {
+        "Content-Type": "video/mpeg",
+        "contentFeatures.dlna.org": (
+            "DLNA.ORG_OP=00;DLNA.ORG_CI=0;"
+            "DLNA.ORG_FLAGS=01700000000000000000000000000000"
+        ),
+        "transferMode.dlna.org": "Streaming",
+        "Accept-Ranges": "none",
+    }
+    if req.method == "HEAD":
+        return web.Response(status=200, headers=headers)
+    for _ in range(100):  # esperar a que ffmpeg cree el fichero
+        if ruta.exists():
+            break
+        await asyncio.sleep(0.2)
+    if not ruta.exists():
+        raise web.HTTPNotFound()
+    resp = web.StreamResponse(status=200, headers=headers)
+    await resp.prepare(req)
+    try:
+        with open(ruta, "rb") as f:
+            vacios = 0
+            while True:
+                trozo = f.read(188 * 1024)  # múltiplo del paquete TS (188)
+                if trozo:
+                    vacios = 0
+                    await resp.write(trozo)
+                else:
+                    vacios += 1
+                    if vacios > 1200:  # ~120 s sin datos nuevos: terminar
+                        break
+                    await asyncio.sleep(0.1)
+    except (ConnectionResetError, asyncio.CancelledError):
+        pass
+    finally:
+        with contextlib.suppress(Exception):
+            await resp.write_eof()
+    return resp
+
+
 async def h_inicio(req: web.Request) -> web.Response:
     proy = req.app["proy"]
     filas = "".join(
@@ -282,7 +330,8 @@ def crear_app() -> web.Application:
         web.post("/parar", h_parar),
         web.get("/paneles", h_paneles),   # NUEVO
         web.get("/tvs", h_tvs),           # NUEVO
-        web.static("/hls", HLS_DIR),
+        web.get("/hls/{nombre}", h_media),
+        web.head("/hls/{nombre}", h_media),
     ])
     return app
 
