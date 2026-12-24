@@ -118,7 +118,7 @@ class Proyector:
             raise dlna.DlnaError(f"no se encontró el reproductor DLNA de {tv['host']}")
         if self._render:
             await self._render.parar()
-        self._render = RenderHLS(url, HLS_DIR)
+        self._render = RenderHLS(url, HLS_DIR, token=self.op.get("ha_token", ""))
         nombre = await self._render.arrancar()
         mi_ip = ip_hacia(tv["host"])
         stream = f"http://{mi_ip}:{PUERTO}/hls/{nombre}"

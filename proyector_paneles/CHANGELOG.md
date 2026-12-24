@@ -1,5 +1,16 @@
 # Cambios
 
+## 2.0.12
+- **Vía DLNA (vídeo) con sesión iniciada.** Pensada para TVs cuyo navegador es
+  demasiado viejo para el frontend de Home Assistant (p. ej. LG webOS, que muestra
+  «this browser is no longer supported»). El Chromium oculto del servidor ya no se
+  queda en la pantalla de login: si rellenas `ha_token` (token de larga duración),
+  el complemento inyecta la sesión por CDP antes de grabar, así la TV ve el **panel**
+  y no el login. No hace falta tocar la configuración de Home Assistant.
+- **Aviso claro si `base_url` no responde** antes de proyectar (la causa típica es
+  poner `:8123` en una URL HTTPS tras un proxy, cuando debe ir sin puerto / `:443`).
+- Chromium se localiza como `chromium` o `chromium-browser` (según la imagen).
+
 ## 2.0.11
 - Arregla la URL que se abre en la TV: con `base_url` vacío se abría `http://energy`
   (solo la ruta). Ahora, si `base_url` está vacío, el complemento pregunta a Home
